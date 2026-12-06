@@ -1,6 +1,23 @@
 [
   {
     "kind": "X402_SETTLEMENT",
+    "summary": "Settled 3.0000 cNGN via Celo native x402 facilitator",
+    "txHash": "0xf378e2d59dca5ca19d6745dc443e44ab3b91249814b5a6ff17e880f572dac150",
+    "amountIn": "3.0000 cNGN",
+    "recipient": "0xE04De30EBb6fb4C6Dc22F6EF58Ee0e8Dd14EFa98",
+    "meta": {
+      "network": "eip155:42220",
+      "payer": "0x90032D16D735f7aF2273C87901F1a0138f391410",
+      "asset": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
+      "method": "permit2",
+      "facilitator": "https://api.x402.celo.org"
+    },
+    "id": "x402_settlement_1796567461485_19ec6",
+    "timestamp": "2026-12-06T14:31:01.485Z",
+    "explorerUrl": "https://celoscan.io/tx/0xf378e2d59dca5ca19d6745dc443e44ab3b91249814b5a6ff17e880f572dac150"
+  },
+  {
+    "kind": "X402_SETTLEMENT",
     "summary": "Settled 1.0000 cNGN via Celo native x402 facilitator",
     "txHash": "0x9c02bd71933f5418050d1dfdf8bd972dacd45884013159221af385d672be331b",
     "amountIn": "1.0000 cNGN",

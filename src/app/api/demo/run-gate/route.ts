@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { signSelfAgentHeaders } from "@/lib/self-agent-id";
 import { buildPaymentRequirements, signX402PaymentHeader } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
-type GateTestMode = "unverified_bot" | "verified_unpaid" | "verified_paid";
+type GateTestMode = "unverified_bot" | "metered_unpaid" | "metered_paid";
 
 export async function POST(req: NextRequest) {
   const started = Date.now();
@@ -13,20 +12,19 @@ export async function POST(req: NextRequest) {
     const mode: GateTestMode = body.mode || "unverified_bot";
 
     const origin = req.nextUrl.origin;
-    const targetPath = "/api/v1/corridor-intel";
+    const targetPath =
+      mode === "unverified_bot"
+        ? "/api/v1/corridor-intel"
+        : "/api/v1/corridor-intel?mode=metered";
     const targetUrl = `${origin}${targetPath}`;
 
     const outboundHeaders: Record<string, string> = {
       Accept: "application/json",
     };
 
-    if (mode === "verified_unpaid" || mode === "verified_paid") {
-      const selfHeaders = await signSelfAgentHeaders("GET", targetPath, "");
-      Object.assign(outboundHeaders, selfHeaders);
-    }
-
-    if (mode === "verified_paid") {
-      const requirements = buildPaymentRequirements();
+    if (mode === "metered_paid") {
+      // Metered unverified tier requires 3.00 cNGN (3x surcharge vs 1.00 cNGN Self-verified price)
+      const requirements = buildPaymentRequirements("3000000", "cNGN");
       const { headerValue } = await signX402PaymentHeader(
         requirements,
         targetUrl
@@ -46,6 +44,8 @@ export async function POST(req: NextRequest) {
     const capturedHeaders: Record<string, string> = {};
     for (const key of [
       "x-clear402-stage",
+      "x-clear402-tier",
+      "x-clear402-ratelimit",
       "x-clear402-tx",
       "payment-required",
       "content-type",
@@ -60,8 +60,8 @@ export async function POST(req: NextRequest) {
       request: {
         method: "GET",
         url: targetPath,
-        sentSelfHeaders: mode !== "unverified_bot",
-        sentPaymentHeader: mode === "verified_paid",
+        sentSelfHeaders: false,
+        sentPaymentHeader: mode === "metered_paid",
       },
       response: {
         status: upstream.status,

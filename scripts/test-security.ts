@@ -76,8 +76,21 @@ async function runTests() {
     });
     assert.equal(priority.tier, "VERIFIED_PRIORITY");
     assert.equal(priority.priceCngnUnits, "1000000");
-    assert.equal(priority.discountPercent, 50);
+    assert.equal(priority.discountPercent, 67);
     assert.equal(priority.corridorDepth, "full");
+
+    const metered = evaluateAgentPolicy(
+      {
+        allowed: false,
+        status: 403,
+        code: "SELF_AGENT_ID_REQUIRED",
+        registry: "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944",
+      },
+      { allowMeteredFallback: true }
+    );
+    assert.equal(metered.tier, "UNVERIFIED_METERED");
+    assert.equal(metered.priceCngnUnits, "3000000");
+    assert.equal(metered.rateLimitPerMinute, 5);
 
     const standard = evaluateAgentPolicy({
       allowed: true,
@@ -90,9 +103,9 @@ async function runTests() {
     });
     assert.equal(standard.tier, "VERIFIED_STANDARD");
     assert.equal(standard.priceCngnUnits, "2000000");
-    assert.equal(standard.discountPercent, 0);
+    assert.equal(standard.discountPercent, 33);
     assert.equal(standard.corridorDepth, "top");
-    console.log("[PASS] 3. Tiered Self Agent ID policy (Priority 1 cNGN / 50% off vs Standard 2 cNGN)");
+    console.log("[PASS] 3. Tiered Self Agent ID policy (Priority 1 cNGN 67% off / Standard 2 cNGN / Metered 3 cNGN)");
     passed++;
   }
 
