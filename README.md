@@ -6,7 +6,7 @@ Drop-in verified x402 API gateway and local-currency FX settlement rail on Celo 
 - Onchain Identity: [ERC-8004 `#10285`](https://8004scan.io/agents/celo/10285)
 - Attribution Tag: `celo_28beb86ba178` (ERC-8021)
 - Reviewer Guide: [JUDGE.md](./JUDGE.md)
-- Live App: Pending Vercel deploy
+- Live App: https://clear402.midelabs.xyz
 - Demo Video: Pending recording
 
 ---
