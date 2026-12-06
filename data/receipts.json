@@ -1,5 +1,22 @@
 [
   {
+    "kind": "TEXTILE_FX_SWAP",
+    "summary": "Swapped 1.00 USDt -> 1460.9626 cNGN on Textile FX",
+    "txHash": "0x182a5d939280bc9fc625d7ef5a17c1d34c718098532e42d51c40de3760402326",
+    "attributionTag": "celo_28beb86ba178",
+    "attributionVerified": true,
+    "corridor": "USDt -> cNGN",
+    "amountIn": "1.00 USDt",
+    "amountOut": "1460.9626 cNGN",
+    "meta": {
+      "rfqId": "rfq_PYTdlsEZBCJt_ZJ5",
+      "blockNumber": "84661247"
+    },
+    "id": "textile_fx_swap_1796562005939_4uu84",
+    "timestamp": "2026-12-06T13:00:05.939Z",
+    "explorerUrl": "https://celoscan.io/tx/0x182a5d939280bc9fc625d7ef5a17c1d34c718098532e42d51c40de3760402326"
+  },
+  {
     "kind": "ERC8004_REGISTER",
     "summary": "Registered Clear402 Gateway Agent on Celo Mainnet ERC-8004 (ID #10285)",
     "txHash": "0x876559ec8a2fbb43c1f5c0c424932401305ed80dbfb651f7ec2163e8dd89e3bf",

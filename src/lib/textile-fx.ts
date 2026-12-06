@@ -377,7 +377,7 @@ export async function executeTaggedFxSweepAndPayout(params: {
   const receivedRaw =
     balanceAfter > balanceBefore
       ? balanceAfter - balanceBefore
-      : BigInt(data.quote?.takerReceives || "0");
+      : BigInt(data.quote?.buyAmount || data.quote?.takerReceives || "0");
   const receivedHuman = Number(
     formatUnits(receivedRaw, buySpec.decimals)
   ).toFixed(4);
