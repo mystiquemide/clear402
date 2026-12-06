@@ -182,7 +182,7 @@ export async function verifyAndSettleX402(
     "Content-Type": "application/json",
   };
   if (apiKey) {
-    headers["X-API-Key"] = apiKey;
+    headers["Authorization"] = `Bearer ${apiKey}`;
   }
 
   const body = JSON.stringify({
