@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
 import type { ProofReceipt } from "@/lib/receipts";
 
 const FILTERS = [
-  { id: "ALL", label: "All" },
-  { id: "X402_SETTLEMENT", label: "x402 Settlement" },
-  { id: "TEXTILE_FX_SWAP", label: "Textile FX Swap" },
+  { id: "ALL", label: "All Transactions" },
+  { id: "X402_SETTLEMENT", label: "x402 Payments" },
+  { id: "TEXTILE_FX_SWAP", label: "Textile FX Swaps" },
   { id: "ERC8004_REGISTER", label: "ERC-8004 Identity" },
-  { id: "EXTERNAL_PAYOUT", label: "External Payout" },
+  { id: "EXTERNAL_PAYOUT", label: "External Payouts" },
 ] as const;
 
 export function ReceiptsLedgerClient({
@@ -35,9 +36,7 @@ export function ReceiptsLedgerClient({
   }
 
   const visible =
-    filter === "ALL"
-      ? receipts
-      : receipts.filter((r) => r.kind === filter);
+    filter === "ALL" ? receipts : receipts.filter((r) => r.kind === filter);
 
   return (
     <div>
@@ -75,7 +74,7 @@ export function ReceiptsLedgerClient({
             className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
             strokeWidth={1.5}
           />
-          <span>Refresh Ledger</span>
+          <span>Refresh</span>
         </button>
       </div>
 
@@ -83,23 +82,31 @@ export function ReceiptsLedgerClient({
         {visible.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-[15px] text-[#0c0a08]">
-              No mainnet receipts recorded in this category yet.
+              No confirmed Celo Mainnet transactions in this category yet.
             </p>
             <p className="mt-1 text-[13px] text-[#0c0a08]/60">
-              Run a live gate settlement or Textile FX sweep in the console to
-              append a new verified receipt.
+              Run a live x402 payment or Textile FX swap in the Live Gateway to
+              record a new verifiable hash here.
             </p>
+            <div className="mt-5">
+              <Link
+                href="/console"
+                className="inline-flex h-10 items-center justify-center rounded-[6px] bg-[#e4f222] px-4 text-[13px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
+              >
+                Open Live Gateway
+              </Link>
+            </div>
           </div>
         ) : (
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[#e5e7eb] bg-[#f4f2f0] font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]">
-                <th className="px-5 py-3.5 font-normal">Kind</th>
-                <th className="px-5 py-3.5 font-normal">Summary</th>
+                <th className="px-5 py-3.5 font-normal">Event</th>
+                <th className="px-5 py-3.5 font-normal">Summary &amp; Hash</th>
                 <th className="px-5 py-3.5 font-normal">Amount</th>
                 <th className="px-5 py-3.5 font-normal">ERC-8021 Tag</th>
-                <th className="px-5 py-3.5 font-normal">Timestamp</th>
-                <th className="px-5 py-3.5 font-normal text-right">Proof</th>
+                <th className="px-5 py-3.5 font-normal">Time</th>
+                <th className="px-5 py-3.5 font-normal text-right">Explorer</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e5e7eb] text-[13.5px]">
@@ -119,7 +126,8 @@ export function ReceiptsLedgerClient({
                   <td className="px-5 py-4 font-mono text-[12px] tabular-nums text-[#0c0a08]">
                     {r.amountOut
                       ? `${r.amountIn ?? ""} -> ${r.amountOut}`
-                      : r.amountIn || (r.agentId ? `Agent #${r.agentId}` : "Verified")}
+                      : r.amountIn ||
+                        (r.agentId ? `Agent #${r.agentId}` : "Verified")}
                   </td>
                   <td className="px-5 py-4 font-mono text-[11px]">
                     {r.attributionTag ? (

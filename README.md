@@ -77,6 +77,33 @@ flowchart LR
   H --> I["External Builder Wallet + Ripio / cNGN Off-Ramp"]
 ```
 
+### End-to-End Request and Settlement Sequence
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Agent as Calling AI Agent
+  participant GW as Clear402 Gateway (/api/v1/corridor-intel)
+  participant Self as SelfAgentRegistry (Celo 42220)
+  participant X402 as Celo x402 Facilitator (api.x402.celo.org)
+  participant FX as Textile FX v2 (LimitOrderReactor)
+  participant Owner as External API Owner Wallet
+
+  Agent->>GW: GET /api/v1/corridor-intel
+  GW->>Self: Verify request signature & active Self Agent ID NFT
+  alt Unverified on strict route
+    GW-->>Agent: HTTP 403 SELF_AGENT_ID_REQUIRED (BLOCKED_BOT)
+  else Verified or ?mode=metered (no payment header)
+    GW-->>Agent: HTTP 402 PAYMENT-REQUIRED (1.00 / 2.00 / 3.00 cNGN)
+  else Valid Permit2 PAYMENT-SIGNATURE header
+    GW->>X402: POST /verify + POST /settle (eip155:42220)
+    X402-->>GW: Confirmed Celo Mainnet tx hash
+    GW-->>Agent: HTTP 200 Live corridor FX data + CeloScan tx hash
+  end
+  GW->>FX: Firm USDt -> cNGN/wBRL/wARS quote + EIP-712 TakerControl + eth_call
+  FX-->>Owner: Local stablecoin payout tagged ERC-8021 (celo_28beb86ba178)
+```
+
 ### 4-Tier Access and Pricing Policy
 
 | Tier | Condition | Price per Call | Rate Limit | Response Payload |
@@ -130,24 +157,29 @@ npx tsx scripts/test-security.ts
 
 ## Screens and Walkthrough
 
-Full-width high-resolution screenshots (`1440x900`) will be added under `docs/screenshots/` right after the UI phase so every HTTP header, JSON payload, and CeloScan hash is legible at full scale.
+All screenshots below are captured at 2x `1440x900` against the live Next.js production build.
 
-### 1. Gateway Console and Live 3-State HTTP Trace (`/`)
-> Screenshot: `docs/screenshots/01-gateway-console.png` (`1440x900`, pending UI build)
+### 1. Landing Overview and Live Gate Preview (`/`)
 
-- Left rail runs live requests against `/api/v1/corridor-intel` across three states: Unverified Bot (`403`), Metered Unpaid (`402`), and Metered Paid via `api.x402.celo.org` (`200`).
-- Right pane shows the split HTTP trace: request headers, Self Agent ID registry verdict, x402 Permit2 settlement hash with direct CeloScan link, current Celo block number, and live Textile FX rates.
+<img src="./docs/screenshots/01-landing-gateway.png" alt="Clear402 Landing Page and Live 3-State Gate Preview" width="100%" />
 
-### 2. Textile FX Settlement Rail (`/`)
-> Screenshot: `docs/screenshots/02-textile-fx-rail.png` (`1440x900`, pending UI build)
+- Opens with the Celo Mainnet status pill (`Chain ID 42220`, `ERC-8004 #10285`, `celo_28beb86ba178`), two-tone editorial hero, and direct paths into the Live Gateway (`/console`) and Mainnet Log (`/receipts`).
+- Includes an embedded 3-state gate tester directly on the landing canvas, followed by the live mainnet activity strip, the animated Built on Celo section, the 3-rail architecture + 4-tier policy table, copyable `withClear402()` middleware, and the landing-only dark footer.
 
-- Requests a firm Textile FX v2 quote (`USDt -> cNGN`, `wBRL`, or `wARS`) with quote TTL countdown and `eth_call` pre-flight simulation result.
-- Surfaces the verified ERC-8021 attribution tag (`celo_28beb86ba178`), settled local stablecoin amount, external recipient address, and Ripio/cNGN off-ramp links.
+### 2. Live Gateway Workspace (`/console`)
 
-### 3. Onchain Proof Ledger (`/receipts`)
-> Screenshot: `docs/screenshots/03-proof-ledger.png` (`1440x900`, pending UI build)
+<img src="./docs/screenshots/02-live-gateway-console.png" alt="Clear402 Live Gateway Workspace with HTTP 403 Trace and Live Textile FX Quote" width="100%" />
 
-- Backed by `GET /api/receipts` (`data/receipts.json`), listing every confirmed Celo Mainnet receipt (ERC-8004 `#10285`, Textile FX swaps, x402 settlements, and external cNGN payouts) with verified attribution status and direct explorer links.
+- Dedicated operational workspace with its own top bar (`Back` to `/`, route-aware switch to `Mainnet Log`, zero footer).
+- Top module fires live requests against `/api/v1/corridor-intel` (`Block unverified bot -> 403`, `Challenge unpaid agent -> 402`, `Settle 3.00 cNGN via x402 -> 200`), displaying real latency, Self Agent ID policy tier, CeloScan tx hash, JSON payload, and 1-click `Copy curl`.
+- Bottom module connects to Textile FX v2 (`USDt -> cNGN`, `wBRL`, `wARS`) with 1-click USDt presets (`$1.00`, `$1.50`, `$2.00`), live quote readout (`1.00 USDt -> 1461.5628 cNGN`), `eth_call` + ERC-8021 `celo_28beb86ba178` sweep execution, and Ripio / `cngn.co` off-ramp links.
+
+### 3. Mainnet Log (`/receipts`)
+
+<img src="./docs/screenshots/03-mainnet-log.png" alt="Clear402 Mainnet Log showing confirmed CeloScan transactions" width="100%" />
+
+- Backed by `GET /api/receipts` (`data/receipts.json`) with category filters (`All Transactions`, `x402 Payments`, `Textile FX Swaps`, `ERC-8004 Identity`, `External Payouts`) and live refresh.
+- Lists every confirmed Celo Mainnet hash with amount, verified `celo_28beb86ba178` ERC-8021 badge, timestamp, and direct CeloScan link.
 
 ---
 

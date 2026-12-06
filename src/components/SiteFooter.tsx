@@ -36,12 +36,12 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/console" className="hover:text-white">
-                  Live Gateway Console
+                  Live Gateway
                 </Link>
               </li>
               <li>
                 <Link href="/receipts" className="hover:text-white">
-                  Onchain Proof Ledger
+                  Mainnet Log
                 </Link>
               </li>
               <li>

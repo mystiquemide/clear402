@@ -32,11 +32,33 @@ interface SettleResponse {
   };
 }
 
-const CORRIDORS: { symbol: Corridor; label: string; rampUrl: string; rampLabel: string }[] = [
-  { symbol: "cNGN", label: "USDt -> cNGN (Nigeria)", rampUrl: "https://cngn.co", rampLabel: "cngn.co Off-Ramp" },
-  { symbol: "wBRL", label: "USDt -> wBRL (Brazil)", rampUrl: "https://www.ripio.com", rampLabel: "Ripio wBRL Ramp" },
-  { symbol: "wARS", label: "USDt -> wARS (Argentina)", rampUrl: "https://www.ripio.com", rampLabel: "Ripio wARS Ramp" },
+const CORRIDORS: {
+  symbol: Corridor;
+  label: string;
+  rampUrl: string;
+  rampLabel: string;
+}[] = [
+  {
+    symbol: "cNGN",
+    label: "USDt -> cNGN",
+    rampUrl: "https://cngn.co",
+    rampLabel: "cngn.co Off-Ramp",
+  },
+  {
+    symbol: "wBRL",
+    label: "USDt -> wBRL",
+    rampUrl: "https://www.ripio.com",
+    rampLabel: "Ripio wBRL Ramp",
+  },
+  {
+    symbol: "wARS",
+    label: "USDt -> wARS",
+    rampUrl: "https://www.ripio.com",
+    rampLabel: "Ripio wARS Ramp",
+  },
 ];
+
+const PRESET_AMOUNTS = ["1.00", "1.50", "2.00"];
 
 export function TextileFxRail() {
   const [corridor, setCorridor] = useState<Corridor>("cNGN");
@@ -46,23 +68,26 @@ export function TextileFxRail() {
   const [quoteData, setQuoteData] = useState<QuoteResponse | null>(null);
   const [settleData, setSettleData] = useState<SettleResponse | null>(null);
 
-  const selectedMeta = CORRIDORS.find((c) => c.symbol === corridor) ?? CORRIDORS[0];
+  const selectedMeta =
+    CORRIDORS.find((c) => c.symbol === corridor) ?? CORRIDORS[0];
 
-  async function fetchQuote() {
+  async function fetchQuote(overrideAmount?: string) {
+    const amount = overrideAmount ?? usdtAmount;
     setQuoting(true);
     setSettleData(null);
     try {
       const res = await fetch("/api/fx/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ buySymbol: corridor, usdtAmount }),
+        body: JSON.stringify({ buySymbol: corridor, usdtAmount: amount }),
       });
       const data = (await res.json()) as QuoteResponse;
       setQuoteData(data);
-    } catch (err) {
+    } catch {
       setQuoteData({
         ok: false,
-        error: err instanceof Error ? err.message : "Failed to fetch Textile FX quote",
+        error:
+          "Could not reach Textile FX right now. Try fetching the quote again.",
       });
     } finally {
       setQuoting(false);
@@ -79,10 +104,11 @@ export function TextileFxRail() {
       });
       const data = (await res.json()) as SettleResponse;
       setSettleData(data);
-    } catch (err) {
+    } catch {
       setSettleData({
         ok: false,
-        error: err instanceof Error ? err.message : "Textile FX settlement failed",
+        error:
+          "Could not submit the swap right now. Check the gateway wallet USDt balance and retry.",
       });
     } finally {
       setSettling(false);
@@ -97,11 +123,11 @@ export function TextileFxRail() {
             Textile FX v2 · LimitOrderReactor 0xa9AA...35b3
           </p>
           <p className="mt-1 text-[16px] text-[#0c0a08]">
-            Local-Currency FX Settlement Rail (ERC-8021 Tagged)
+            Convert USDt Revenue to Local Currency
           </p>
         </div>
         <span className="rounded-[6px] border border-[rgba(33,33,33,0.1)] bg-white px-2.5 py-1 font-mono text-[11px] text-[#0c0a08]">
-          Tag: celo_28beb86ba178
+          ERC-8021: celo_28beb86ba178
         </span>
       </div>
 
@@ -110,7 +136,7 @@ export function TextileFxRail() {
         <div className="space-y-4 lg:col-span-5">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]">
-              1. Select Corridor
+              1. Pick Local Corridor
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {CORRIDORS.map((item) => (
@@ -128,23 +154,42 @@ export function TextileFxRail() {
                       : "border-[rgba(33,33,33,0.1)] bg-white text-[#0c0a08] hover:border-[#0c0a08]"
                   }`}
                 >
-                  USDt -&gt; {item.symbol}
+                  {item.label}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label
-              htmlFor="usdt-amount"
-              className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]"
-            >
-              2. Sell Amount (USDt · Hard Cap $2.00)
-            </label>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="usdt-amount"
+                className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]"
+              >
+                2. Amount in USDt (Cap $2.00)
+              </label>
+              <div className="flex gap-1.5">
+                {PRESET_AMOUNTS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setUsdtAmount(preset)}
+                    className={`rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] ${
+                      usdtAmount === preset
+                        ? "bg-[#0c0a08] text-white"
+                        : "bg-white text-[#6d6c6b] hover:text-[#0c0a08]"
+                    }`}
+                  >
+                    ${preset}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="mt-2 flex gap-2">
               <input
                 id="usdt-amount"
                 type="text"
+                inputMode="decimal"
                 value={usdtAmount}
                 onChange={(e) => setUsdtAmount(e.target.value)}
                 className="h-11 flex-1 rounded-[10px] border border-[rgba(33,33,33,0.15)] bg-white px-3.5 font-mono text-[14px] tabular-nums text-[#0c0a08] outline-none focus:border-[#0c0a08]"
@@ -153,13 +198,13 @@ export function TextileFxRail() {
               <button
                 type="button"
                 disabled={quoting}
-                onClick={fetchQuote}
+                onClick={() => fetchQuote()}
                 className="inline-flex h-11 items-center gap-2 rounded-[6px] bg-[#1a1919] px-4 text-[14px] text-white transition-colors hover:bg-[#0c0a08] disabled:opacity-60"
               >
                 {quoting && (
                   <RefreshCw className="h-3.5 w-3.5 animate-spin" strokeWidth={1.5} />
                 )}
-                <span>Fetch Quote</span>
+                <span>Get Live Quote</span>
               </button>
             </div>
           </div>
@@ -180,39 +225,57 @@ export function TextileFxRail() {
               rel="noreferrer"
               className="inline-flex items-center gap-1 rounded-[6px] border border-[rgba(33,33,33,0.15)] bg-white px-3 py-1.5 font-mono text-[11px] text-[#0c0a08] hover:border-[#0c0a08]"
             >
-              <span>Confirmed Swap Tx</span>
+              <span>Verified Swap Proof</span>
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </a>
           </div>
         </div>
 
         {/* Live Quote & Settlement Readout */}
-        <div className="rounded-[10px] border border-[#e5e7eb] bg-white p-5 lg:col-span-7">
+        <div
+          aria-live="polite"
+          className="rounded-[10px] border border-[#e5e7eb] bg-white p-5 lg:col-span-7"
+        >
           <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]">
-            Live Textile FX v2 Quote &amp; Execution
+            Live Textile FX v2 Quote &amp; Mainnet Sweep
           </p>
+
+          {quoting && (
+            <div className="mt-4 grid grid-cols-3 gap-3">
+              <div className="h-16 animate-pulse rounded-[8px] bg-[#f4f2f0]" />
+              <div className="h-16 animate-pulse rounded-[8px] bg-[#f4f2f0]" />
+              <div className="h-16 animate-pulse rounded-[8px] bg-[#f4f2f0]" />
+            </div>
+          )}
 
           {!quoteData && !quoting && (
             <div className="mt-4 space-y-2">
               <p className="text-[14px] text-[#0c0a08]">
-                Click Fetch Quote to pull live Celo Mainnet liquidity from
-                api.textilecredit.com/v2.
+                Click Get Live Quote to fetch real Celo Mainnet liquidity from
+                Textile FX v2.
               </p>
-              <p className="text-[13px] text-[#0c0a08]/60">
-                Swaps sign an EIP-712 TakerControl proof, simulate via eth_call,
-                append ERC-8021 celo_28beb86ba178, and enforce the non-self-payout
-                guard before sending local currency to the external API owner.
+              <p className="text-[13px] leading-[1.55] text-[#0c0a08]/60">
+                Swaps sign an EIP-712 TakerControl proof, simulate with eth_call
+                first, append ERC-8021 celo_28beb86ba178, and block any
+                self-payout before sending local currency.
               </p>
             </div>
           )}
 
-          {quoteData && !quoteData.ok && (
-            <div className="mt-4 rounded-[8px] border border-[#fecaca] bg-[#fef2f2] p-3.5 font-mono text-[12px] text-[#991b1b]">
-              {quoteData.error}
+          {!quoting && quoteData && !quoteData.ok && (
+            <div className="mt-4 rounded-[8px] border border-[#fecaca] bg-[#fef2f2] p-4 text-[13px] text-[#991b1b]">
+              <p>{quoteData.error}</p>
+              <button
+                type="button"
+                onClick={() => fetchQuote()}
+                className="mt-3 rounded-[6px] border border-[#991b1b] px-3 py-1.5 font-mono text-[11px] text-[#991b1b] hover:bg-white"
+              >
+                Retry quote
+              </button>
             </div>
           )}
 
-          {quoteData?.ok && quoteData.quote && (
+          {!quoting && quoteData?.ok && quoteData.quote && (
             <div className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-[8px] bg-[#f4f2f0] p-3">
@@ -261,7 +324,7 @@ export function TextileFxRail() {
                   {settling && (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" strokeWidth={1.5} />
                   )}
-                  <span>Sweep &amp; Settle on Mainnet</span>
+                  <span>Execute Mainnet Swap</span>
                 </button>
               </div>
             </div>

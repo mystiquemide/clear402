@@ -19,8 +19,8 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#1a1919]">
       <SiteHeader />
 
-      <main className="rounded-b-[24px] bg-white">
-        {/* Section 2: Editorial Hero + Live 3-State Gate Preview */}
+      <main id="main-content" className="rounded-b-[24px] bg-white">
+        {/* Hero + Interactive Live Gate Preview */}
         <section className="mx-auto max-w-[1200px] px-6 pb-16 pt-14 sm:pt-20">
           <div className="inline-flex flex-wrap items-center gap-2 rounded-[6px] border border-[rgba(33,33,33,0.1)] bg-[#f4f2f0] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.05em] text-[#0c0a08]">
             <span>Celo Mainnet 42220</span>
@@ -48,13 +48,13 @@ export default function HomePage() {
               href="/console"
               className="inline-flex h-12 items-center justify-center rounded-[6px] bg-[#e4f222] px-5 text-[15px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
             >
-              Open Live Console
+              Try Live Gateway
             </Link>
             <Link
               href="/receipts"
               className="inline-flex h-12 items-center justify-center rounded-[6px] border border-[#0c0a08] px-5 text-[15px] text-[#0c0a08] transition-colors hover:bg-[#f4f2f0]"
             >
-              Inspect Mainnet Receipts
+              View Mainnet Log
             </Link>
           </div>
 
@@ -63,18 +63,18 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Section 3: Live Mainnet Counter Strip */}
+        {/* Live Mainnet Counter Strip */}
         <section className="border-y border-[#e5e7eb] bg-white">
           <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-5">
             <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]">
-              Live Mainnet Ledger
+              Live Mainnet Activity
             </span>
             <div className="flex flex-wrap items-center gap-2.5 font-mono text-[12px] tabular-nums">
               <span className="rounded-[6px] bg-[#f4f2f0] px-3 py-1.5 text-[#0c0a08]">
                 ERC-8004: #10285
               </span>
               <span className="rounded-[6px] bg-[#f4f2f0] px-3 py-1.5 text-[#0c0a08]">
-                x402 Settled: {x402Count} mainnet txs
+                x402 Payments: {x402Count} mainnet txs
               </span>
               <span className="rounded-[6px] bg-[#f4f2f0] px-3 py-1.5 text-[#0c0a08]">
                 Textile FX: {fxSwap?.amountOut ?? "1,460.9626 cNGN"} / 1 USDt
@@ -86,7 +86,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Section 4: Built on Celo (Floating Rotating Emblem) */}
+        {/* Built on Celo (Floating Rotating Emblem) */}
         <section
           id="built-on-celo"
           className="mx-auto max-w-[1200px] px-6 py-20"
@@ -163,8 +163,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Section 5: 3-Rail Architecture + 4-Tier Self Agent ID Policy Table */}
-        <section className="mx-auto max-w-[1200px] border-t border-[#e5e7eb] px-6 py-20">
+        {/* How It Works: 3-Rail Architecture + 4-Tier Policy Table */}
+        <section
+          id="how-it-works"
+          className="mx-auto max-w-[1200px] border-t border-[#e5e7eb] px-6 py-20"
+        >
           <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]">
             Request Lifecycle
           </p>
@@ -243,7 +246,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 4-Tier Policy Matrix */}
           <div className="mt-10 overflow-x-auto rounded-[12px] border border-[#e5e7eb] bg-white">
             <table className="w-full min-w-[640px] border-collapse text-left">
               <thead>
@@ -327,7 +329,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Section 6: Drop-in Middleware + Recent Receipts + Pre-Footer CTA */}
+        {/* Drop-in Middleware + Recent Mainnet Log + Pre-Footer CTA */}
         <section
           id="middleware"
           className="mx-auto max-w-[1200px] border-t border-[#e5e7eb] px-6 py-20"
@@ -370,13 +372,13 @@ export default function HomePage() {
               <div>
                 <div className="flex items-center justify-between">
                   <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]">
-                    Recent Confirmed Mainnet Receipts
+                    Latest Mainnet Transactions
                   </p>
                   <Link
                     href="/receipts"
                     className="inline-flex items-center gap-1 font-mono text-[12px] text-[#0c0a08] underline underline-offset-4"
                   >
-                    View all ({receipts.length})
+                    Open Mainnet Log ({receipts.length})
                     <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </Link>
                 </div>
@@ -413,18 +415,18 @@ export default function HomePage() {
 
               <div className="mt-6 rounded-[12px] border border-[rgba(33,33,33,0.1)] bg-[#f4f2f0] p-6">
                 <h3 className="text-[22px] leading-[1.2] text-[#0c0a08]">
-                  Run live x402 &amp; Textile FX on Celo Mainnet.
+                  Test live x402 payments &amp; Textile FX on Celo.
                 </h3>
                 <p className="mt-2 text-[14px] text-[#0c0a08]/60">
-                  Open the full console to trigger 403/402/200 traces and fetch
-                  live firm USDt to cNGN, wBRL, and wARS quotes.
+                  Run real 403, 402, and 200 requests and fetch live USDt to
+                  cNGN, wBRL, and wARS quotes inside the Live Gateway.
                 </p>
                 <div className="mt-5">
                   <Link
                     href="/console"
                     className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[#e4f222] px-5 text-[14px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
                   >
-                    Launch Full Console
+                    Try Live Gateway
                   </Link>
                 </div>
               </div>
@@ -433,6 +435,7 @@ export default function HomePage() {
         </section>
       </main>
 
+      {/* Footer appears strictly on landing page only */}
       <SiteFooter />
     </div>
   );
