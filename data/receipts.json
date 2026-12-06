@@ -1,0 +1,18 @@
+[
+  {
+    "kind": "ERC8004_REGISTER",
+    "summary": "Registered Clear402 Gateway Agent on Celo Mainnet ERC-8004 (ID #10285)",
+    "txHash": "0x876559ec8a2fbb43c1f5c0c424932401305ed80dbfb651f7ec2163e8dd89e3bf",
+    "attributionTag": "celo_28beb86ba178",
+    "attributionVerified": true,
+    "agentId": "10285",
+    "meta": {
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "owner": "0xE04De30EBb6fb4C6Dc22F6EF58Ee0e8Dd14EFa98",
+      "scan8004": "https://8004scan.io/agents/celo/10285"
+    },
+    "id": "erc8004_register_1796560508220_msauq",
+    "timestamp": "2026-12-06T12:35:08.220Z",
+    "explorerUrl": "https://celoscan.io/tx/0x876559ec8a2fbb43c1f5c0c424932401305ed80dbfb651f7ec2163e8dd89e3bf"
+  }
+]
