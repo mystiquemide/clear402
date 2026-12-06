@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { withClear402 } from "@/lib/clear402-middleware";
 import { ATTRIBUTION_TAG, CELO_CHAIN_ID, publicClient } from "@/lib/celo";
-import { getTextileCorridorLevels } from "@/lib/textile-fx";
+import { getTextileCorridorLevels, type LocalCorridorSymbol } from "@/lib/textile-fx";
+import { buildLocalOfframpLink } from "@/lib/ripio";
 
 export const dynamic = "force-dynamic";
 
@@ -11,15 +12,32 @@ export const GET = withClear402(async (_req, ctx) => {
     getTextileCorridorLevels(),
   ]);
 
+  const enrichedCorridors = fxLevels.corridors.map((c) => ({
+    ...c,
+    offramp: buildLocalOfframpLink({
+      symbol: c.buySymbol as LocalCorridorSymbol,
+      amount: c.ratePerUsdt,
+      recipientAddress: process.env.EXTERNAL_RECIPIENT_ADDRESS || undefined,
+    }),
+  }));
+
+  const corridors =
+    ctx.policy.corridorDepth === "full"
+      ? enrichedCorridors
+      : enrichedCorridors.slice(0, 2);
+
   return NextResponse.json({
     ok: true,
     product: "Clear402 Celo Corridor Intelligence",
     chainId: CELO_CHAIN_ID,
     blockNumber: blockNumber.toString(),
     attributionTag: ATTRIBUTION_TAG,
+    accessTier: ctx.policy.tier,
+    policy: ctx.policy,
     verifiedAgent: {
       address: ctx.selfVerification.agentAddress,
       selfAgentId: ctx.selfVerification.agentId,
+      agentCount: ctx.selfVerification.agentCount,
       registry: ctx.selfVerification.registry,
     },
     x402Receipt: {
@@ -30,7 +48,7 @@ export const GET = withClear402(async (_req, ctx) => {
       explorerUrl: ctx.payment.explorerUrl,
       payer: ctx.payment.payer,
     },
-    corridors: fxLevels.corridors,
+    corridors,
     asOf: fxLevels.asOf,
   });
 });
