@@ -23,4 +23,6 @@ next-env.d.ts
 
 # Internal working notes
 memory.md
+.self-session.json
+
 

@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { SelfAgent } from "@selfxyz/agent-sdk";
+import { SelfAgent, resumeRegistration } from "@selfxyz/agent-sdk";
 
 const envPath = path.join(process.cwd(), ".env.local");
 if (fs.existsSync(envPath)) {
@@ -14,14 +14,33 @@ if (fs.existsSync(envPath)) {
   }
 }
 
+const sessionFile = path.join(process.cwd(), ".self-session.json");
+
 async function main() {
-  const targetAddress =
-    process.env.BUYER_ADDRESS || process.env.AGENT_ADDRESS;
-  if (!targetAddress) {
-    throw new Error("BUYER_ADDRESS or AGENT_ADDRESS must be set in .env.local");
+  if (process.argv.includes("--export")) {
+    if (!fs.existsSync(sessionFile)) {
+      throw new Error("No .self-session.json found. Run without --export first.");
+    }
+    const saved = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
+    const session = resumeRegistration(saved.sessionToken);
+    console.log("Checking completion for Self Agent:", saved.agentAddress);
+    const result = await session.waitForCompletion({ timeoutMs: 60_000, pollIntervalMs: 3_000 });
+    const exportedKey = await session.exportKey();
+    console.log("Self Agent ID minted on Celo mainnet! Agent ID:", result.agentId, "Address:", result.agentAddress);
+
+    fs.appendFileSync(
+      envPath,
+      `\nSELF_VERIFIED_AGENT_ID=${result.agentId}\nSELF_VERIFIED_AGENT_ADDRESS=${result.agentAddress}\nSELF_VERIFIED_AGENT_PRIVATE_KEY=${exportedKey}\n`
+    );
+    console.log("Saved verified Self Agent ID credentials to .env.local");
+    return;
   }
 
-  console.log("Requesting Self Agent ID mainnet registration session for:", targetAddress);
+  const targetAddress = process.env.AGENT_ADDRESS || process.env.BUYER_ADDRESS;
+  if (!targetAddress) {
+    throw new Error("AGENT_ADDRESS or BUYER_ADDRESS must be set in .env.local");
+  }
+
   const session = await SelfAgent.requestRegistration({
     mode: "linked",
     network: "mainnet",
@@ -29,18 +48,26 @@ async function main() {
     disclosures: { minimumAge: 18, ofac: true },
   });
 
-  console.log("\n=== SELF AGENT ID MAINNET REGISTRATION ===");
-  console.log("Agent Address:", session.agentAddress);
+  fs.writeFileSync(
+    sessionFile,
+    JSON.stringify(
+      {
+        sessionToken: session.sessionToken,
+        agentAddress: session.agentAddress,
+        humanAddress: targetAddress,
+        expiresAt: session.expiresAt,
+      },
+      null,
+      2
+    )
+  );
+
+  console.log("=== SELF AGENT ID MAINNET REGISTRATION (SAVED) ===");
+  console.log("Human Wallet:", targetAddress);
+  console.log("New Verified Agent Address:", session.agentAddress);
   console.log("Scan QR PNG URL:", session.scanUrl);
   console.log("Self App Deep Link:", session.deepLink);
   console.log("Expires At:", session.expiresAt);
-
-  if (process.env.WAIT_FOR_SCAN === "1") {
-    const result = await session.waitForCompletion();
-    console.log("Self Agent ID minted on Celo mainnet! Agent ID:", result.agentId);
-  } else {
-    console.log("Run with WAIT_FOR_SCAN=1 to block until the QR scan completes.");
-  }
 }
 
 main().catch((err) => {
