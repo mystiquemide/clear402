@@ -24,7 +24,8 @@ export const GET = withClear402(async (_req, ctx) => {
     },
     x402Receipt: {
       settled: ctx.payment.settled,
-      amountUsdt: ctx.payment.amountUsdt,
+      amount: ctx.payment.amount,
+      assetSymbol: ctx.payment.assetSymbol,
       txHash: ctx.payment.txHash,
       explorerUrl: ctx.payment.explorerUrl,
       payer: ctx.payment.payer,

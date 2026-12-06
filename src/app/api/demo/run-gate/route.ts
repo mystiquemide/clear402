@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { signSelfAgentHeaders } from "@/lib/self-agent-id";
-import { buildPaymentRequirements, signEip3009PaymentHeader } from "@/lib/x402";
+import { buildPaymentRequirements, signX402PaymentHeader } from "@/lib/x402";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
     if (mode === "verified_paid") {
       const requirements = buildPaymentRequirements();
-      const { headerValue } = await signEip3009PaymentHeader(
+      const { headerValue } = await signX402PaymentHeader(
         requirements,
         targetUrl
       );

@@ -1,21 +1,26 @@
 import crypto from "node:crypto";
-import { toHex, type Address, type Hex } from "viem";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { toClientEvmSigner } from "@x402/evm";
+import { privateKeyToAccount } from "viem/accounts";
+import type { Address, Hex } from "viem";
 import {
-  CELO_CHAIN_ID,
   STABLECOINS,
   celoscanTxUrl,
   getAgentAccount,
+  publicClient,
 } from "./celo";
 import { recordReceipt } from "./receipts";
 
 export const X402_FACILITATOR_URL =
   process.env.X402_FACILITATOR_URL || "https://api.x402.celo.org";
-export const X402_NETWORK = "eip155:42220";
-export const X402_PRICE_USDT_UNITS = "10000"; // $0.01 USDt (6 decimals)
+export const X402_NETWORK = "eip155:42220" as const;
+
+// Default route price: 1.00 cNGN (6 decimals = 1000000) via Celo x402 Permit2
+export const X402_PRICE_CNGN_UNITS = "1000000";
 
 export interface X402PaymentRequirements {
   scheme: "exact";
-  network: string;
+  network: `${string}:${string}`;
   amount: string;
   asset: Address;
   payTo: Address;
@@ -23,7 +28,7 @@ export interface X402PaymentRequirements {
   extra: {
     name: string;
     version: string;
-    assetTransferMethod: "eip3009";
+    assetTransferMethod: "eip3009" | "permit2";
   };
 }
 
@@ -35,20 +40,46 @@ export function getPayToAddress(): Address {
   return payTo as Address;
 }
 
+export function getBuyerAccount() {
+  const buyerPk = process.env.BUYER_PRIVATE_KEY;
+  if (buyerPk) {
+    const normalized = (buyerPk.startsWith("0x") ? buyerPk : `0x${buyerPk}`) as Hex;
+    return privateKeyToAccount(normalized);
+  }
+  return getAgentAccount();
+}
+
 export function buildPaymentRequirements(
-  amountUnits: string = X402_PRICE_USDT_UNITS
+  amountUnits: string = X402_PRICE_CNGN_UNITS,
+  assetSymbol: "cNGN" | "USDt" = "cNGN"
 ): X402PaymentRequirements {
+  if (assetSymbol === "USDt") {
+    return {
+      scheme: "exact",
+      network: X402_NETWORK,
+      amount: amountUnits,
+      asset: STABLECOINS.USDt.address,
+      payTo: getPayToAddress(),
+      maxTimeoutSeconds: 300,
+      extra: {
+        name: "Tether USD",
+        version: "1",
+        assetTransferMethod: "eip3009",
+      },
+    };
+  }
+
   return {
     scheme: "exact",
     network: X402_NETWORK,
     amount: amountUnits,
-    asset: STABLECOINS.USDt.address,
+    asset: STABLECOINS.cNGN.address,
     payTo: getPayToAddress(),
     maxTimeoutSeconds: 300,
     extra: {
-      name: "Tether USD",
+      name: "cNGN",
       version: "1",
-      assetTransferMethod: "eip3009",
+      assetTransferMethod: "permit2",
     },
   };
 }
@@ -60,7 +91,8 @@ export function buildPaymentRequiredResponse(resourceUrl: string) {
     error: "Payment Required",
     resource: {
       url: resourceUrl,
-      description: "Clear402 Verified Celo Corridor FX & Market Intelligence API",
+      description:
+        "Clear402 Verified Celo Corridor FX & Market Intelligence API (1.00 cNGN per request)",
       mimeType: "application/json",
     },
     accepts: [requirements],
@@ -69,63 +101,24 @@ export function buildPaymentRequiredResponse(resourceUrl: string) {
   return { payload, encodedHeader, requirements };
 }
 
-export async function signEip3009PaymentHeader(
+export async function signX402PaymentHeader(
   requirements: X402PaymentRequirements,
   resourceUrl: string
 ): Promise<{ headerValue: string; paymentPayload: Record<string, unknown> }> {
-  const account = getAgentAccount();
-  const now = Math.floor(Date.now() / 1000);
-  const validAfter = BigInt(now - 60);
-  const validBefore = BigInt(now + requirements.maxTimeoutSeconds);
-  const nonce = toHex(crypto.randomBytes(32)) as Hex;
-
-  const signature = await account.signTypedData({
-    domain: {
-      name: requirements.extra.name,
-      version: requirements.extra.version,
-      chainId: CELO_CHAIN_ID,
-      verifyingContract: requirements.asset,
-    },
-    types: {
-      TransferWithAuthorization: [
-        { name: "from", type: "address" },
-        { name: "to", type: "address" },
-        { name: "value", type: "uint256" },
-        { name: "validAfter", type: "uint256" },
-        { name: "validBefore", type: "uint256" },
-        { name: "nonce", type: "bytes32" },
-      ],
-    },
-    primaryType: "TransferWithAuthorization",
-    message: {
-      from: account.address,
-      to: requirements.payTo,
-      value: BigInt(requirements.amount),
-      validAfter,
-      validBefore,
-      nonce,
-    },
-  });
+  const buyer = getBuyerAccount();
+  const signer = toClientEvmSigner(buyer, publicClient);
+  const scheme = new ExactEvmScheme(signer);
+  const partial = await scheme.createPaymentPayload(2, requirements);
 
   const paymentPayload = {
-    x402Version: 2,
+    ...partial,
     resource: {
       url: resourceUrl,
-      description: "Clear402 Verified Celo Corridor FX & Market Intelligence API",
+      description:
+        "Clear402 Verified Celo Corridor FX & Market Intelligence API",
       mimeType: "application/json",
     },
     accepted: requirements,
-    payload: {
-      signature,
-      authorization: {
-        from: account.address,
-        to: requirements.payTo,
-        value: requirements.amount,
-        validAfter: validAfter.toString(),
-        validBefore: validBefore.toString(),
-        nonce,
-      },
-    },
   };
 
   const headerValue = Buffer.from(JSON.stringify(paymentPayload)).toString(
@@ -139,7 +132,8 @@ export interface X402SettlementOutcome {
   txHash?: string;
   explorerUrl?: string;
   payer?: string;
-  amountUsdt: string;
+  amount: string;
+  assetSymbol: string;
   error?: string;
 }
 
@@ -149,11 +143,18 @@ export async function verifyAndSettleX402(
   paymentHeader: string,
   requirements: X402PaymentRequirements
 ): Promise<X402SettlementOutcome> {
+  const assetSymbol =
+    requirements.asset.toLowerCase() === STABLECOINS.cNGN.address.toLowerCase()
+      ? "cNGN"
+      : "USDt";
+  const amountHuman = (Number(requirements.amount) / 1e6).toFixed(4);
+
   const hashKey = crypto.createHash("sha256").update(paymentHeader).digest("hex");
   if (usedPaymentHashes.has(hashKey)) {
     return {
       settled: false,
-      amountUsdt: (Number(requirements.amount) / 1e6).toFixed(4),
+      amount: amountHuman,
+      assetSymbol,
       error: "Replay detected: payment header was already settled",
     };
   }
@@ -168,13 +169,15 @@ export async function verifyAndSettleX402(
     } catch {
       return {
         settled: false,
-        amountUsdt: (Number(requirements.amount) / 1e6).toFixed(4),
+        amount: amountHuman,
+        assetSymbol,
         error: "Malformed PAYMENT-SIGNATURE / X-PAYMENT header",
       };
     }
   }
 
-  const apiKey = process.env.X402_FACILITATOR_API_KEY;
+  const apiKey =
+    process.env.X402_API_KEY || process.env.X402_FACILITATOR_API_KEY;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
@@ -199,8 +202,10 @@ export async function verifyAndSettleX402(
   if (!verifyRes.ok || verifyJson.isValid === false) {
     return {
       settled: false,
-      amountUsdt: (Number(requirements.amount) / 1e6).toFixed(4),
+      amount: amountHuman,
+      assetSymbol,
       error:
+        verifyJson.invalidReasonDetails ||
         verifyJson.invalidReason ||
         verifyJson.error ||
         `Facilitator /verify failed (${verifyRes.status})`,
@@ -221,7 +226,8 @@ export async function verifyAndSettleX402(
   if (!settleRes.ok || settleJson.success === false) {
     return {
       settled: false,
-      amountUsdt: (Number(requirements.amount) / 1e6).toFixed(4),
+      amount: amountHuman,
+      assetSymbol,
       error:
         settleJson.errorReason ||
         settleJson.error ||
@@ -233,17 +239,18 @@ export async function verifyAndSettleX402(
   const txHash: string | undefined =
     settleJson.transaction || settleJson.txHash || undefined;
   const payer: string | undefined = settleJson.payer || undefined;
-  const amountUsdt = (Number(requirements.amount) / 1e6).toFixed(4);
 
   recordReceipt({
     kind: "X402_SETTLEMENT",
-    summary: `Settled $${amountUsdt} USDt via Celo x402 facilitator`,
+    summary: `Settled ${amountHuman} ${assetSymbol} via Celo native x402 facilitator`,
     txHash,
-    amountIn: `${amountUsdt} USDt`,
+    amountIn: `${amountHuman} ${assetSymbol}`,
     recipient: requirements.payTo,
     meta: {
       network: requirements.network,
       payer,
+      asset: requirements.asset,
+      method: requirements.extra.assetTransferMethod,
       facilitator: X402_FACILITATOR_URL,
     },
   });
@@ -253,6 +260,7 @@ export async function verifyAndSettleX402(
     txHash,
     explorerUrl: txHash ? celoscanTxUrl(txHash) : undefined,
     payer,
-    amountUsdt,
+    amount: amountHuman,
+    assetSymbol,
   };
 }

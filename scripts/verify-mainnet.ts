@@ -18,7 +18,7 @@ import { appendAttributionTag, verifyTransactionAttribution } from "../src/lib/a
 import { recordReceipt } from "../src/lib/receipts";
 import {
   buildPaymentRequirements,
-  signEip3009PaymentHeader,
+  signX402PaymentHeader,
   verifyAndSettleX402,
 } from "../src/lib/x402";
 import { TEXTILE_API_V2 } from "../src/lib/textile-fx";
@@ -42,8 +42,8 @@ if (fs.existsSync(envLocalPath)) {
 
 async function runX402Proof() {
   console.log("\n--- 1. Testing Celo Native x402 Facilitator (/verify + /settle) ---");
-  const requirements = buildPaymentRequirements("1000"); // $0.001 USDt
-  const { headerValue } = await signEip3009PaymentHeader(
+  const requirements = buildPaymentRequirements("1000000", "cNGN"); // 1.00 cNGN
+  const { headerValue } = await signX402PaymentHeader(
     requirements,
     "https://clear402.vercel.app/api/v1/corridor-intel"
   );
