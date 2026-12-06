@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   const started = Date.now();
   try {
     const body = await req.json().catch(() => ({}));
-    const mode: GateTestMode = body.mode || "unverified_bot";
+    const mode: GateTestMode = body.mode || body.scenario || "unverified_bot";
 
     const origin = req.nextUrl.origin;
     const targetPath =

@@ -1,24 +1,70 @@
 @import "tailwindcss";
 
+:root {
+  --color-paper: #ffffff;
+  --color-stone: #f4f2f0;
+  --color-ink: #0c0a08;
+  --color-hushed: rgba(12, 10, 8, 0.6);
+  --color-ash: #6d6c6b;
+  --color-obsidian: #1a1919;
+  --color-solar: #e4f222;
+  --color-solar-hover: #f5ff78;
+  --color-hairline: #e5e7eb;
+  --color-hairline-stone: rgba(33, 33, 33, 0.1);
+}
+
 @theme inline {
-  --color-bg: #0A0B0D;
-  --color-surface: #121418;
-  --color-elevated: #181B21;
-  --color-border: #232730;
-  --color-text: #F4F5F7;
-  --color-text-secondary: #9BA1AE;
-  --color-text-muted: #646B7A;
-  --color-accent: #FCFF52;
-  --color-blocked: #EF4444;
-  --color-challenge: #F59E0B;
-  --color-settled: #22C55E;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #0A0B0D;
-  color: #F4F5F7;
-  font-family: var(--font-sans);
+  background-color: #1a1919;
+  color: #0c0a08;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  font-feature-settings: "ss01" on;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes celoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes celoRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.celo-float {
+  animation: celoFloat 5.5s ease-in-out infinite;
+}
+
+.celo-rotate {
+  animation: celoRotate 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celo-float,
+  .celo-rotate {
+    animation: none;
+  }
 }

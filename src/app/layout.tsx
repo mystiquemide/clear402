@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
   subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Clear402 | Verified x402 Gateway & Local-FX Settlement on Celo",
+  title: "Clear402 | Verified x402 API Gateway & Local FX Rail on Celo",
   description:
-    "Block unverified bots with Self Agent ID, charge verified agents per request over Celo x402, and settle earnings into local stablecoins via Textile FX.",
+    "Drop-in Self Agent ID gating, Celo native x402 settlement, and Textile FX local-currency payouts on Celo Mainnet (Chain ID 42220).",
 };
 
 export default function RootLayout({
@@ -24,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} dark`}>
-      <body className="min-h-screen bg-[#0A0B0D] text-[#F4F5F7] antialiased">
+    <html lang="en" className={`${inter.variable} ${ibmPlexMono.variable}`}>
+      <body className="min-h-screen bg-[#1a1919] text-[#0c0a08] antialiased">
         {children}
       </body>
     </html>

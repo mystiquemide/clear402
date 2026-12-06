@@ -1,56 +1,38 @@
-# Clear402 - Design System & UX Specification
+# Clear402 Design System
 
-## 1. Visual Identity & Tone
-- Category: Agentic DevTool (Linear/Vercel dark-first diagnostic console).
-- Strictly NO gradients, NO decorative blobs, NO mascot illustrations, NO pulsing status dots, NO generic marketing fluff.
-- Every element shows real state, real addresses, real HTTP status codes, and clickable CeloScan / 8004scan links.
+Light editorial finance-desk identity built on monochrome surfaces, hairline borders, single-weight typography, and one solar-lime primary action signal.
 
-## 2. Color Tokens
-- Background: `#0A0B0D`
-- Surface / Card: `#121418`
-- Elevated Surface / Code Block: `#181B21`
-- Border: `#232730`
-- Text Primary: `#F4F5F7`
-- Text Secondary: `#9BA1AE`
-- Text Muted: `#646B7A`
-- Action Accent (Celo Yellow): `#FCFF52` (black `#0A0B0D` text on accent buttons)
-- Semantic HTTP 403 (Blocked): `#EF4444` (1px border `rgba(239,68,68,0.35)`, subtle bg `rgba(239,68,68,0.08)`)
-- Semantic HTTP 402 (Payment Required): `#F59E0B` (1px border `rgba(245,158,11,0.35)`, subtle bg `rgba(245,158,11,0.08)`)
-- Semantic HTTP 200 (Verified & Settled): `#22C55E` (1px border `rgba(34,197,94,0.35)`, subtle bg `rgba(34,197,94,0.08)`)
+## Color Tokens
 
-## 3. Typography
-- Primary UI font: `Geist` (`next/font/google`)
-- Monospace font: `Geist Mono` (`next/font/google`) for all HTTP status codes, addresses, tx hashes, token amounts, and curl snippets.
+- Paper Canvas: `#ffffff`
+- Warm Stone (console frame, FX panel, Built on Celo band, ticker pills): `#f4f2f0`
+- Ink (primary headlines, body, text on solar-lime): `#0c0a08`
+- Hushed Ink (second clause of two-tone headings, subtitles): `rgba(12, 10, 8, 0.6)`
+- Ash (10px uppercase micro-labels): `#6d6c6b`
+- Obsidian (full-bleed dark footer, secondary solid CTA, code block): `#1a1919`
+- Solar Lime (primary execution CTAs only): `#e4f222` (hover `#f5ff78`)
+- Hairline Light (on `#ffffff`): `#e5e7eb`
+- Hairline Stone (on `#f4f2f0`): `rgba(33, 33, 33, 0.1)`
+- HTTP Status Pills (inside live traces only):
+  - 403 Blocked: `#991b1b` on `#fef2f2`, border `#fecaca`
+  - 402 Payment Required: `#92400e` on `#fffbeb`, border `#fde68a`
+  - 200 Settled: `#166534` on `#f0fdf4`, border `#bbf7d0`
 
-## 4. Routes & Wireframes
+## Typography
 
-### Route 1: `/` (Gateway Console & Settlement Rail)
-- Top Bar (56px):
-  - Left: Geometric split-gate SVG mark `[|]` + `Clear402` wordmark
-  - Center: Nav links (`Console`, `Receipts`)
-  - Right: `Celo Mainnet (42220)` label | `Tag: celo_28beb86ba178` | `ERC-8004` link to `8004scan.io`
-- Hero Strip (compact, single fold):
-  - H1: "Block unverified bots. Charge verified agents via x402. Settle in local currency."
-  - 3-step inline protocol rail: `01 Self Agent ID (403) -> 02 Celo x402 (402 -> 200) -> 03 Textile FX (cNGN / wBRL)`
-- Main 2-Column Workspace:
-  - Left Column (60%): Live 3-State Gate Tester
-    - Protected endpoint display: `GET /api/v1/corridor-intel`
-    - 3 crisp action buttons:
-      1. `1. Send as Unverified Bot` (expects HTTP 403)
-      2. `2. Send as Verified Agent (Unpaid)` (expects HTTP 402)
-      3. `3. Send Verified + Pay x402 ($0.01 USDt)` (expects HTTP 200 + live CeloScan tx)
-    - Live HTTP Trace Inspector: shows HTTP status badge (`403`, `402`, `200`), latency in ms, response headers, and formatted JSON payload with clickable CeloScan link.
-  - Right Column (40%): Textile FX Local Settlement Rail
-    - Treasury Wallet Card: live Celo mainnet balances (`CELO`, `USDt`, `cNGN`) fetched from `/api/health`.
-    - Corridor selector: `USDt -> cNGN` (default), `USDt -> wBRL`, `USDt -> wARS`.
-    - Amount input (default `0.10 USDt`), Named External Recipient display.
-    - Action buttons: `Get Live Textile Quote` and `Sweep & Settle (Tagged celo_28beb86ba178)`.
-    - Settlement Receipt box: Swap tx hash + Payout tx hash + CeloScan links + ERC-8021 tag verification badge.
-- Bottom Strip: Drop-in Middleware Panel
-  - Tabs: `Next.js Route Wrapper` | `cURL 30s Test`
-  - Copy button + exact `withClear402` usage snippet.
+- Primary Sans: `Inter` (`weight: 400` only, `font-feature-settings: "ss01" on`). Hierarchy comes from size and two-tone ink contrast, never bold weights.
+- Monospace: `IBM Plex Mono` (`weights: 400, 500`, `tabular-nums`) for live counters, HTTP headers, JSON traces, wallet addresses, and CeloScan hashes.
+- Scale: `64px/1.0` H1, `40px/1.05` H2, `24px/1.17` H3, `18px/1.33` hero subhead, `16px/1.375` body, `14px/1.43` nav/buttons, `13px/1.46` meta, `10px/2.2` uppercase `0.06em` micro-labels.
 
-### Route 2: `/receipts` (Onchain Proof Ledger)
-- Summary metric strip: Total Verified Calls, Total USDt Settled, Total Local FX Paid Out, ERC-8004 ID.
-- Chronological proof table: Timestamp, Type (`ERC-8004`, `x402`, `TEXTILE_FX`, `PAYOUT`, `BUY`), Corridor/Status, ERC-8021 Tag, Tx Hash (clickable CeloScan link).
-- Honest empty state if no transactions have been recorded yet.
+## Geometry & Rules
+
+- Radii: `6px` buttons/tags, `10px` inputs, `12px` warm-stone panels, `16px` white detail frames, `24px` bottom corners on the white `<main>` sheet meeting the dark `#1a1919` footer.
+- Zero drop shadows, zero gradients, zero status dots, zero em dashes anywhere in copy or UI.
+- Built on Celo section features the official Celo geometric emblem with calm vertical float (`5.5s`) and slow rotation (`22s`), honoring `prefers-reduced-motion`.
+- Brand mark: Clear402 Gate Slash monochrome inline SVG (`src/components/BrandMark.tsx`).
+
+## Route Architecture
+
+- `/` Landing Page: Sticky Nav, Editorial Hero + interactive 3-state gate preview, Live Mainnet Counter Strip, Built on Celo animated section, 3-Rail Architecture + 4-Tier Policy Table, Drop-in Middleware + CTA, Dark Footer.
+- `/console` Main Product Console: Live 3-State HTTP Gate & x402 Settlement Inspector + Live Textile FX v2 Local Settlement Rail (`USDt -> cNGN / wBRL / wARS`) with Ripio and `cngn.co` off-ramp links.
+- `/receipts` Onchain Proof Ledger: Filterable mainnet receipt ledger backed by `GET /api/receipts` with clickable CeloScan and `8004scan.io` links.
