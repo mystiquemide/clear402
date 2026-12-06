@@ -12,13 +12,8 @@ interface QuoteResponse {
     corridor: string;
     sellSymbol: string;
     buySymbol: string;
-    sellAmount: string;
-    buyAmount: string;
-    effectiveRate: string;
-    rfqId?: string;
-    expiresAt?: string;
-    attributionTag: string;
-    offRampUrl?: string;
+    sellAmountUsdt: string;
+    estimatedBuyAmount: string;
   };
 }
 
@@ -225,7 +220,7 @@ export function TextileFxRail() {
                     Sell
                   </p>
                   <p className="mt-1 font-mono text-[14px] tabular-nums text-[#0c0a08]">
-                    {quoteData.quote.sellAmount} {quoteData.quote.sellSymbol}
+                    {quoteData.quote.sellAmountUsdt} {quoteData.quote.sellSymbol}
                   </p>
                 </div>
                 <div className="rounded-[8px] bg-[#f4f2f0] p-3">
@@ -233,15 +228,22 @@ export function TextileFxRail() {
                     Indicative Out
                   </p>
                   <p className="mt-1 font-mono text-[14px] tabular-nums text-[#0c0a08]">
-                    {quoteData.quote.buyAmount} {quoteData.quote.buySymbol}
+                    {quoteData.quote.estimatedBuyAmount}{" "}
+                    {quoteData.quote.buySymbol}
                   </p>
                 </div>
                 <div className="rounded-[8px] bg-[#f4f2f0] p-3">
                   <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6d6c6b]">
-                    Rate
+                    Rate / USDt
                   </p>
                   <p className="mt-1 font-mono text-[14px] tabular-nums text-[#0c0a08]">
-                    {quoteData.quote.effectiveRate}
+                    {Number(quoteData.quote.sellAmountUsdt) > 0
+                      ? (
+                          Number(quoteData.quote.estimatedBuyAmount) /
+                          Number(quoteData.quote.sellAmountUsdt)
+                        ).toFixed(4)
+                      : "0.0000"}{" "}
+                    {quoteData.quote.buySymbol}
                   </p>
                 </div>
               </div>
