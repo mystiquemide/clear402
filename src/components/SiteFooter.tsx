@@ -35,12 +35,12 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/console" className="hover:text-white">
+                <Link href="/live-gateway" className="hover:text-white">
                   Live Gateway
                 </Link>
               </li>
               <li>
-                <Link href="/receipts" className="hover:text-white">
+                <Link href="/mainnet-log" className="hover:text-white">
                   Mainnet Log
                 </Link>
               </li>

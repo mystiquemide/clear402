@@ -90,7 +90,7 @@ export function ReceiptsLedgerClient({
             </p>
             <div className="mt-5">
               <Link
-                href="/console"
+                href="/live-gateway"
                 className="inline-flex h-10 items-center justify-center rounded-[6px] bg-[#e4f222] px-4 text-[13px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
               >
                 Open Live Gateway

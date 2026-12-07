@@ -3,8 +3,8 @@
 Drop-in verified x402 API gateway and local-currency FX settlement rail on Celo Mainnet.
 
 - Live App: https://clear402.midelabs.xyz
-- Live Gateway Workspace: https://clear402.midelabs.xyz/console
-- Mainnet Log: https://clear402.midelabs.xyz/receipts
+- Live Gateway Workspace: https://clear402.midelabs.xyz/live-gateway
+- Mainnet Log: https://clear402.midelabs.xyz/mainnet-log
 - Network: Celo Mainnet (`eip155:42220`, Chain ID `42220`)
 - Onchain Identity: [ERC-8004 `#10285`](https://8004scan.io/agents/celo/10285)
 - Attribution Tag: `celo_28beb86ba178` (ERC-8021)
@@ -213,10 +213,10 @@ All screenshots below are captured at 2x `1440x900` against the production Next.
 
 <img src="./docs/screenshots/01-landing-gateway.png" alt="Clear402 Landing Page and Live 3-State Gate Preview" width="100%" />
 
-- Opens with the Celo Mainnet status strip (`Chain ID 42220`, `ERC-8004 #10285`, `celo_28beb86ba178`), two-tone editorial hero, and direct paths into the Live Gateway (`/console`) and Mainnet Log (`/receipts`).
+- Opens with the Celo Mainnet status strip (`Chain ID 42220`, `ERC-8004 #10285`, `celo_28beb86ba178`), two-tone editorial hero, and direct paths into the Live Gateway (`/live-gateway`) and Mainnet Log (`/mainnet-log`).
 - Embeds an interactive 3-state gate tester directly on the landing page, followed by the live mainnet activity counter strip, the animated Built on Celo section, the 3-rail architecture + 4-tier policy table, copyable `withClear402()` middleware, and the landing-only dark footer.
 
-### 2. Live Gateway Workspace (`/console`)
+### 2. Live Gateway Workspace (`/live-gateway`)
 
 <img src="./docs/screenshots/02-live-gateway-console.png" alt="Clear402 Live Gateway 2D Cross-Labeled Matrix with Live HTTP 403 Trace and Textile FX Quote" width="100%" />
 
@@ -224,7 +224,7 @@ All screenshots below are captured at 2x `1440x900` against the production Next.
 - Structured as a 2D cross-labeled matrix table (horizontal stages `01 Identity gate`, `02 Payment challenge`, `03 x402 settlement`, `04 Local FX sweep` crossed with vertical layers `Protocol`, `Rule & inputs`, `Live state`, `Trace & proof`, `Action`), collapsing into a zero-horizontal-scroll tabbed 2-column matrix on mobile (`375px`).
 - Fires live requests against `/api/v1/corridor-intel` and `/api/fx/quote`, rendering inline latency, HTTP status, Textile FX output, expandable JSON trace drawer with `Copy curl`, and Ripio / `cngn.co` off-ramp links.
 
-### 3. Mainnet Log (`/receipts`)
+### 3. Mainnet Log (`/mainnet-log`)
 
 <img src="./docs/screenshots/03-mainnet-log.png" alt="Clear402 Mainnet Log showing confirmed CeloScan transactions" width="100%" />
 

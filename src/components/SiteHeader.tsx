@@ -59,7 +59,7 @@ export function SiteHeader() {
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </a>
             <Link
-              href="/console"
+              href="/live-gateway"
               className="inline-flex h-10 items-center justify-center rounded-[6px] bg-[#e4f222] px-4 text-[14px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
             >
               Try Live Gateway

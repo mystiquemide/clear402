@@ -45,13 +45,13 @@ export default function HomePage() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/console"
+              href="/live-gateway"
               className="inline-flex h-12 items-center justify-center rounded-[6px] bg-[#e4f222] px-5 text-[15px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
             >
               Try Live Gateway
             </Link>
             <Link
-              href="/receipts"
+              href="/mainnet-log"
               className="inline-flex h-12 items-center justify-center rounded-[6px] border border-[#0c0a08] px-5 text-[15px] text-[#0c0a08] transition-colors hover:bg-[#f4f2f0]"
             >
               View Mainnet Log
@@ -375,7 +375,7 @@ export default function HomePage() {
                     Latest Mainnet Transactions
                   </p>
                   <Link
-                    href="/receipts"
+                    href="/mainnet-log"
                     className="inline-flex items-center gap-1 font-mono text-[12px] text-[#0c0a08] underline underline-offset-4"
                   >
                     Open Mainnet Log ({receipts.length})
@@ -423,7 +423,7 @@ export default function HomePage() {
                 </p>
                 <div className="mt-5">
                   <Link
-                    href="/console"
+                    href="/live-gateway"
                     className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[#e4f222] px-5 text-[14px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
                   >
                     Try Live Gateway

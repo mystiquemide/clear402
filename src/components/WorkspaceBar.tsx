@@ -49,7 +49,7 @@ export function WorkspaceBar({
 
             {activeView === "gateway" ? (
               <Link
-                href="/receipts"
+                href="/mainnet-log"
                 className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] border border-[#0c0a08] px-2.5 text-[12.5px] text-[#0c0a08] transition-colors hover:bg-[#f4f2f0]"
               >
                 <span>Mainnet Log</span>
@@ -57,7 +57,7 @@ export function WorkspaceBar({
               </Link>
             ) : (
               <Link
-                href="/console"
+                href="/live-gateway"
                 className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] bg-[#e4f222] px-2.5 text-[12.5px] text-[#0c0a08] transition-colors hover:bg-[#f5ff78]"
               >
                 <span>Live Gateway</span>
