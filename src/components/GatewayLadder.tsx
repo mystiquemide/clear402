@@ -250,7 +250,7 @@ export function GatewayLadder() {
     }
     return (
       <div className="font-mono text-[11.5px] text-[#6d6c6b]">
-        Expect HTTP {expected} · Idle
+        Ready to test (HTTP {expected})
       </div>
     );
   }

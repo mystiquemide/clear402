@@ -160,7 +160,7 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-8 text-[12px] text-white/50 sm:flex-row sm:items-center">
           <p>Clear402 · Built on Celo Mainnet (eip155:42220) · MIT License</p>
           <p className="font-mono">
-            PayTo: 0xE04De30EBb6fb4C6Dc22F6EF58Ee0e8Dd14EFa98
+            Receiving wallet: 0xE04De30EBb6fb4C6Dc22F6EF58Ee0e8Dd14EFa98
           </p>
         </div>
       </div>
