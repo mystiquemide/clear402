@@ -10,7 +10,7 @@ const FILTERS = [
   { id: "X402_SETTLEMENT", label: "x402 Payments" },
   { id: "TEXTILE_FX_SWAP", label: "Textile FX Swaps" },
   { id: "ERC8004_REGISTER", label: "ERC-8004 Identity" },
-  { id: "EXTERNAL_PAYOUT", label: "External Payouts" },
+  { id: "LOCAL_PAYOUT", label: "External Payouts" },
 ] as const;
 
 export function ReceiptsLedgerClient({

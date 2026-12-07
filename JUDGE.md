@@ -28,8 +28,10 @@ Click these four Celo Mainnet records to confirm real mainnet execution and ERC-
    - Settlement #2 (`3.0000 cNGN`, live E2E via `/api/v1/corridor-intel?mode=metered`, block `84666701`): https://celoscan.io/tx/0xf378e2d59dca5ca19d6745dc443e44ab3b91249814b5a6ff17e880f572dac150
    - What to check: Buyer `0x90032D16D735f7aF2273C87901F1a0138f391410` settled `cNGN` directly to registered PayTo `0xE04De30EBb6fb4C6Dc22F6EF58Ee0e8Dd14EFa98`.
 
-4. External Recipient cNGN Payout:
-   - Status: Pending final external builder `0x...` address confirmation (`scripts/payout-external.ts` enforces `EXTERNAL_RECIPIENT_ADDRESS !== AGENT_ADDRESS` and appends `celo_28beb86ba178`).
+4. External Recipient cNGN Payout (`100 cNGN` to Bayo):
+   - Recipient: `0x50498a61d20cbfa19a74c2d46302a6c0f41f1720` (independent wallet outside team)
+   - Tx: https://celoscan.io/tx/0x99cc548dbff5f132e94503dc3fe613fcdb5e8b5c3d7b57b012d3d5ad89e2f19b
+   - What to check: Confirmed `100 cNGN` transfer on Celo Mainnet with ERC-8021 suffix `celo_28beb86ba178` verified `true`.
 
 ---
 
@@ -88,7 +90,7 @@ What the 7 assertions verify:
 - [x] ERC-8021 attribution (`celo_28beb86ba178`) verified onchain via `verifyTx()`
 - [x] ERC-8004 agent registered on Celo Mainnet (`#10285`)
 - [x] Ripio wFIAT + `cngn.co` off-ramp links (`src/lib/ripio.ts`)
-- [ ] External independent recipient cNGN payout tx (pending outside wallet address)
+- [x] External independent recipient cNGN payout tx (`100 cNGN` to Bayo `0x50498a61...1720`, ERC-8021 verified)
 
 ### Self Agent ID (Verified Agent Payments)
 - [x] Real onchain verification against Celo Mainnet `SelfAgentRegistry` (`0xaC3DF9ABf80d0F5c020C06B04Cced27763355944`) via `@selfxyz/agent-sdk` (`src/lib/self-agent-id.ts`)

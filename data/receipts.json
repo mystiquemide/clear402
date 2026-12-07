@@ -1,5 +1,22 @@
 [
   {
+    "kind": "LOCAL_PAYOUT",
+    "summary": "Settled 100 cNGN to Bayo (0x5049...1720)",
+    "txHash": "0x99cc548dbff5f132e94503dc3fe613fcdb5e8b5c3d7b57b012d3d5ad89e2f19b",
+    "attributionTag": "celo_28beb86ba178",
+    "attributionVerified": true,
+    "corridor": "USDt -> cNGN",
+    "amountOut": "100 cNGN",
+    "recipient": "0x50498a61d20cbfa19a74c2d46302a6c0f41f1720",
+    "meta": {
+      "recipientLabel": "Bayo",
+      "blockNumber": "84712833"
+    },
+    "id": "local_payout_1796613591675_2zeqc",
+    "timestamp": "2026-12-07T03:19:51.675Z",
+    "explorerUrl": "https://celoscan.io/tx/0x99cc548dbff5f132e94503dc3fe613fcdb5e8b5c3d7b57b012d3d5ad89e2f19b"
+  },
+  {
     "kind": "X402_SETTLEMENT",
     "summary": "Settled 3.0000 cNGN via Celo native x402 facilitator",
     "txHash": "0xf378e2d59dca5ca19d6745dc443e44ab3b91249814b5a6ff17e880f572dac150",

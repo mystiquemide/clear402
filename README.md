@@ -43,7 +43,7 @@ Clear402 is built for solo emerging-market API operators (starting with Nigerian
 
 Instead of managing API keys, fighting scraper traffic, and manually converting USDt revenue, the operator wraps their endpoint with `withClear402()`, collects verified x402 fees, and receives settled `cNGN` directly in their own wallet.
 
-- External recipient payout: `scripts/payout-external.ts` enforces a strict non-self-payout check (`EXTERNAL_RECIPIENT_ADDRESS !== AGENT_ADDRESS`) and tags every transfer with `celo_28beb86ba178`. Final recipient details and CeloScan tx hash will be logged here once confirmed.
+- External recipient payout: Sent `100 cNGN` directly to Bayo (`0x50498a61d20cbfa19a74c2d46302a6c0f41f1720`, independent outside wallet) with ERC-8021 tag `celo_28beb86ba178` verified onchain ([CeloScan Tx](https://celoscan.io/tx/0x99cc548dbff5f132e94503dc3fe613fcdb5e8b5c3d7b57b012d3d5ad89e2f19b)). `scripts/payout-external.ts` enforces a strict non-self-payout guard (`EXTERNAL_RECIPIENT_ADDRESS !== AGENT_ADDRESS`).
 
 ---
 
@@ -55,11 +55,11 @@ All transactions below are confirmed on Celo Mainnet (`42220`) and recorded in [
 |---|---|---|
 | ERC-8004 Identity | Agent `#10285` on `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, owner `0xE04De30E...Fa98`, ERC-8021 `celo_28beb86ba178` verified | [8004scan #10285](https://8004scan.io/agents/celo/10285) / [CeloScan Tx](https://celoscan.io/tx/0x876559ec8a2fbb43c1f5c0c424932401305ed80dbfb651f7ec2163e8dd89e3bf) |
 | Textile FX v2 Swap | `1.00 USDt -> 1,460.9626 cNGN`, RFQ `rfq_PYTdlsEZBCJt_ZJ5`, block `84661247`, ERC-8021 `celo_28beb86ba178` verified | [CeloScan Tx](https://celoscan.io/tx/0x182a5d939280bc9fc625d7ef5a17c1d34c718098532e42d51c40de3760402326) |
+| External cNGN Payout | `100 cNGN` to Bayo (`0x50498a61...1720`, independent outside wallet), ERC-8021 `celo_28beb86ba178` verified `true` | [CeloScan Tx](https://celoscan.io/tx/0x99cc548dbff5f132e94503dc3fe613fcdb5e8b5c3d7b57b012d3d5ad89e2f19b) |
 | x402 Settlement #1 | `1.0000 cNGN` via `https://api.x402.celo.org` (Permit2), buyer `0x90032D16...1410` -> PayTo `0xE04De30E...Fa98` | [CeloScan Tx](https://celoscan.io/tx/0x9c02bd71933f5418050d1dfdf8bd972dacd45884013159221af385d672be331b) |
 | x402 Settlement #2 | `3.0000 cNGN` live E2E via `/api/v1/corridor-intel?mode=metered`, block `84666701` | [CeloScan Tx](https://celoscan.io/tx/0xf378e2d59dca5ca19d6745dc443e44ab3b91249814b5a6ff17e880f572dac150) |
 | Self Agent Registry | Live Celo Mainnet contract `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944` queried per request | [CeloScan Contract](https://celoscan.io/address/0xaC3DF9ABf80d0F5c020C06B04Cced27763355944) |
-| External cNGN Payout | Direct tagged cNGN transfer to outside API operator (`scripts/payout-external.ts`) | Pending recipient address |
-| `@celo/buy` Call | Optional paid mainnet call via `usebuy.ai` | Pending |
+| `@celo/buy` Interop | Verified `npx @celo/buy quote` parses live x402 v2 challenge on `https://clear402.midelabs.xyz/api/v1/corridor-intel?mode=metered` | CLI Verified |
 
 ---
 
