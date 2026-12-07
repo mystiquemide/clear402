@@ -130,24 +130,24 @@ Each onchain protocol handles a distinct stage in the request and settlement pip
 
 ## Quick Verification
 
-A complete step-by-step verification runbook is available in [JUDGE.md](./JUDGE.md). To test the live gateway locally against `http://localhost:3000`:
+A complete step-by-step verification runbook is available in [JUDGE.md](./JUDGE.md). To test the live gateway locally against `https://clear402.midelabs.xyz`:
 
 ```bash
 # 1. Strict unverified bot -> HTTP 403 SELF_AGENT_ID_REQUIRED
-curl -i "http://localhost:3000/api/v1/corridor-intel"
+curl -i "https://clear402.midelabs.xyz/api/v1/corridor-intel"
 
 # 2. Metered unverified caller without payment -> HTTP 402 (3.00 cNGN challenge)
-curl -i "http://localhost:3000/api/v1/corridor-intel?mode=metered"
+curl -i "https://clear402.midelabs.xyz/api/v1/corridor-intel?mode=metered"
 
 # 3. Live Celo mainnet x402 settlement -> HTTP 200 + live Textile FX rates + CeloScan tx hash
-curl -s -X POST "http://localhost:3000/api/demo/run-gate" \
+curl -s -X POST "https://clear402.midelabs.xyz/api/demo/run-gate" \
   -H "Content-Type: application/json" \
   -d '{"scenario":"metered_paid"}' | jq .
 
 # 4. Inspect persisted mainnet proof ledger and agent discovery endpoints
-curl -s "http://localhost:3000/api/receipts" | jq .
-curl -s "http://localhost:3000/.well-known/agent-card.json" | jq .
-curl -s "http://localhost:3000/api/openapi.json" | jq .
+curl -s "https://clear402.midelabs.xyz/api/receipts" | jq .
+curl -s "https://clear402.midelabs.xyz/.well-known/agent-card.json" | jq .
+curl -s "https://clear402.midelabs.xyz/api/openapi.json" | jq .
 
 # 5. Run the 7-point security and onchain attribution suite
 npx tsx scripts/test-security.ts

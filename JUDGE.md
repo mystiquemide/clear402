@@ -35,26 +35,26 @@ Click these four Celo Mainnet records to confirm real mainnet execution and ERC-
 
 ## Step 2: 60-Second Live API Audit
 
-Start the app locally (`npm install && npm run dev`) or replace `http://localhost:3000` with the deployed URL once live:
+Start the app locally (`npm install && npm run dev`) or replace `https://clear402.midelabs.xyz` with the deployed URL once live:
 
 ```bash
 # 1. Strict Self Agent ID gate blocks unverified bot BEFORE x402 runs -> HTTP 403
-curl -i "http://localhost:3000/api/v1/corridor-intel"
+curl -i "https://clear402.midelabs.xyz/api/v1/corridor-intel"
 
 # 2. Metered route allows unverified caller at 3x surcharge (3.00 cNGN) -> HTTP 402
-curl -i "http://localhost:3000/api/v1/corridor-intel?mode=metered"
+curl -i "https://clear402.midelabs.xyz/api/v1/corridor-intel?mode=metered"
 
 # 3. Live Celo mainnet Permit2 x402 settlement -> HTTP 200 + live Textile FX rates + CeloScan tx hash
-curl -s -X POST "http://localhost:3000/api/demo/run-gate" \
+curl -s -X POST "https://clear402.midelabs.xyz/api/demo/run-gate" \
   -H "Content-Type: application/json" \
   -d '{"scenario":"metered_paid"}' | jq .
 
 # 4. Inspect persisted mainnet proof ledger
-curl -s "http://localhost:3000/api/receipts" | jq .
+curl -s "https://clear402.midelabs.xyz/api/receipts" | jq .
 
 # 5. Inspect agent discovery surfaces (A2A Agent Card + OpenAPI 3.1)
-curl -s "http://localhost:3000/.well-known/agent-card.json" | jq .
-curl -s "http://localhost:3000/api/openapi.json" | jq .
+curl -s "https://clear402.midelabs.xyz/.well-known/agent-card.json" | jq .
+curl -s "https://clear402.midelabs.xyz/api/openapi.json" | jq .
 ```
 
 Expected results:

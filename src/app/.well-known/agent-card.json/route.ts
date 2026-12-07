@@ -5,7 +5,15 @@ import { X402_FACILITATOR_URL } from "@/lib/x402";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin;
+  const forwardedHost =
+    req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const forwardedProto = req.headers.get("x-forwarded-proto") || "https";
+  const origin =
+    forwardedHost &&
+    !forwardedHost.startsWith("localhost") &&
+    !forwardedHost.startsWith("127.0.0.1")
+      ? `${forwardedProto}://${forwardedHost}`
+      : req.nextUrl.origin;
   const erc8004Id = process.env.ERC8004_AGENT_ID || "10285";
 
   return NextResponse.json({

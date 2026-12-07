@@ -11,12 +11,23 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const mode: GateTestMode = body.mode || body.scenario || "unverified_bot";
 
-    const origin = req.nextUrl.origin;
+    const forwardedHost =
+      req.headers.get("x-forwarded-host") || req.headers.get("host");
+    const forwardedProto = req.headers.get("x-forwarded-proto") || "https";
+    const publicOrigin =
+      forwardedHost &&
+      !forwardedHost.startsWith("localhost") &&
+      !forwardedHost.startsWith("127.0.0.1")
+        ? `${forwardedProto}://${forwardedHost}`
+        : req.nextUrl.origin;
+
     const targetPath =
       mode === "unverified_bot"
         ? "/api/v1/corridor-intel"
         : "/api/v1/corridor-intel?mode=metered";
-    const targetUrl = `${origin}${targetPath}`;
+    const publicTargetUrl = `${publicOrigin}${targetPath}`;
+    const internalBase = `http://127.0.0.1:${process.env.PORT || "3000"}`;
+    const internalTargetUrl = `${internalBase}${targetPath}`;
 
     const outboundHeaders: Record<string, string> = {
       Accept: "application/json",
@@ -27,12 +38,12 @@ export async function POST(req: NextRequest) {
       const requirements = buildPaymentRequirements("3000000", "cNGN");
       const { headerValue } = await signX402PaymentHeader(
         requirements,
-        targetUrl
+        publicTargetUrl
       );
       outboundHeaders["PAYMENT-SIGNATURE"] = headerValue;
     }
 
-    const upstream = await fetch(targetUrl, {
+    const upstream = await fetch(internalTargetUrl, {
       method: "GET",
       headers: outboundHeaders,
       cache: "no-store",
