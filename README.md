@@ -138,11 +138,11 @@ sequenceDiagram
 | `VERIFIED_STANDARD` | Active Self Agent ID NFT on Celo Mainnet | `2.00 cNGN` | `15 req/min` | Standard corridor rates + liquidity |
 | `VERIFIED_PRIORITY` | Self Agent ID with stronger proof-of-human attestation | `1.00 cNGN` (67% discount) | `60 req/min` | Full Textile FX depth + Ripio/cNGN off-ramp links |
 
-### Protocol Stack and Responsibilities
+### Celo Integrations
 
-Each protocol sits in the critical execution path for Clear402's stablecoin corridor and verified agent payment flows:
+Clear402 composes six Celo ecosystem primitives across its verification, settlement, and local-currency payout pipeline:
 
-| Layer | Protocol / SDK | Code Location | Role in Pipeline |
+| Layer | Integration | Code Location | Role |
 |---|---|---|---|
 | Identity Verification | Self Agent ID (`@selfxyz/agent-sdk` + `0xaC3D...5944`) | `src/lib/self-agent-id.ts`, `src/lib/agent-policy.ts` | Recovers request signatures and queries Celo Mainnet `SelfAgentRegistry` before payment runs, governing bot blocking (`403`), rate limits, and 67% verified discounts |
 | Per-Request Payments | Celo Native x402 (`@x402/evm` + `api.x402.celo.org`) | `src/lib/x402.ts`, `src/lib/clear402-middleware.ts` | Issues `HTTP 402` challenges, verifies Permit2 authorizations, tracks replay hashes, and settles cNGN onchain to `PAYTO_ADDRESS` |
@@ -308,10 +308,10 @@ Real Celo Mainnet edge cases encountered and resolved during implementation:
 - Self Agent ID personal NFT: The builder does not hold an NFC biometric passport required by the Self app to mint a soulbound NFT for our own test wallet. Clear402 queries the live Celo Mainnet `SelfAgentRegistry` on every call, so any agent holding a Self Agent ID NFT unlocks the `1.00 cNGN` priority tier (67% discount, 60 req/min) directly on mainnet.
 - Spend cap & custody: Built with a hard `$2.00 USDt` per-swap guardrail and non-custodial direct payout flow for hackathon mainnet execution.
 
-### Hackathon Submission Scope
-Built for the Loops House x Celo "Agents Open for Business" Hackathon, focused on two tracks:
+### Ecosystem Focus
+Built for the Celo "Agents Open for Business" ecosystem around two core rails:
 - Stablecoin Corridors (Textile FX): Tagged mainnet Textile FX v2 swap (`USDt -> cNGN`), verified external cNGN payout to Bayo, ERC-8004 `#10285`, and Ripio/cNGN off-ramps.
-- Self Agent ID (Verified Agent Payments): Live onchain Self Agent ID enforcement governing bot rejection, rate limits, and 67% x402 fee discounts settled via `api.x402.celo.org`.
+- Self Agent ID (Verified Agent Payments): Live onchain Self Agent ID verification governing bot rejection, rate limits, and 67% x402 fee discounts settled via `api.x402.celo.org`.
 
 ---
 
